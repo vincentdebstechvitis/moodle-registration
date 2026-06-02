@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="users">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="user" type="UserType" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="UserType">
+    <xs:all>
+      <xs:element name="id"        type="IDType"/>
+      <xs:element name="firstname" type="NameType"/>
+      <xs:element name="lastname"  type="NameType"/>
+      <xs:element name="email"     type="EmailType"/>
+      <xs:element name="password"  type="PasswordType"/>
+      <xs:element name="username"  type="UsernameType"/>
+    </xs:all>
+  </xs:complexType>
+  <xs:simpleType name="IDType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="\d{1,5}"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="NameType">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="50"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="EmailType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Za-z0-9._\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)+"/>
+      <xs:maxLength value="30"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="PasswordMinLength">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="8"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="PasswordHasUpper">
+    <xs:restriction base="PasswordMinLength">
+      <xs:pattern value=".*[A-Z].*"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="PasswordType">
+    <xs:restriction base="PasswordHasUpper">
+      <xs:pattern value=".*[0-9].*"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="UsernameType">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="30"/>
+      <xs:pattern value="[a-zA-Z0-9._\-]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

@@ -1,9 +1,56 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="MoodleUserRegistration" default="all" basedir=".">
 
-<project name="MoodleRegistration" default="hello">
+  <property name="src.csv"     value="${basedir}/users.csv"/>
+  <property name="out.dir"     value="${basedir}/output"/>
+  <property name="raw.xml"     value="${out.dir}/users_raw.xml"/>
+  <property name="clean.xml"   value="${out.dir}/users_clean.xml"/>
+  <property name="sql.file"    value="${out.dir}/users_insert.sql"/>
+  <property name="xsd.file"    value="${basedir}/schema/users.xsd"/>
+  <property name="xslt.file"   value="${basedir}/xslt/users_to_sql.xsl"/>
+  <property name="scripts.dir" value="${basedir}/scripts"/>
+  <property name="python.exec" value="python3"/>
 
-    <target name="hello">
-        <echo>Hello World</echo>
-    </target>
+  <target name="hello">
+    <echo message="Hello World from Moodle Registration ANT!"/>
+  </target>
+
+  <target name="init">
+    <mkdir dir="${out.dir}"/>
+  </target>
+
+  <target name="csv-to-xml" depends="init">
+    <echo message="[csv-to-xml] Converting CSV to XML..."/>
+    <exec executable="${python.exec}" failonerror="true">
+      <arg value="${scripts.dir}/csv_to_xml.py"/>
+      <arg value="${src.csv}"/>
+      <arg value="${raw.xml}"/>
+    </exec>
+  </target>
+
+  <target name="clean-xml" depends="csv-to-xml">
+    <echo message="[clean-xml] Removing invalid users..."/>
+    <exec executable="${python.exec}" failonerror="true">
+      <arg value="${scripts.dir}/clean_users.py"/>
+      <arg value="${raw.xml}"/>
+      <arg value="${clean.xml}"/>
+    </exec>
+  </target>
+
+  <target name="validate" depends="clean-xml">
+    <echo message="[validate] Validating XML against XSD..."/>
+    <schemavalidate file="${clean.xml}" noNamespaceFile="${xsd.file}" failonerror="true"/>
+    <echo message="[validate] PASSED!"/>
+  </target>
+
+  <target name="transform" depends="validate">
+    <echo message="[transform] Generating SQL..."/>
+    <xslt in="${clean.xml}" out="${sql.file}" style="${xslt.file}" force="true"/>
+    <echo message="[transform] SQL written to ${sql.file}"/>
+  </target>
+
+  <target name="all" depends="transform">
+    <echo message="Pipeline complete! Check output/users_insert.sql"/>
+  </target>
 
 </project>
